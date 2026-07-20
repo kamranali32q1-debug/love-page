@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Do You Love Me?</title>
+<style>
+  :root{
+    --blush: #FFE3EC;
+    --cream: #FFF8F4;
+    --rose: #FF5C8A;
+    --deep: #C81E5C;
+    --dark: #4A1030;
+    --gold: #FFC85C;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:radial-gradient(circle at 30% 20%, var(--blush), var(--cream) 70%);
+    font-family:'Segoe UI', Tahoma, sans-serif;
+    overflow:hidden;
+    position:relative;
+  }
+
+  .card{
+    text-align:center;
+    position:relative;
+    z-index:2;
+    padding:40px;
+  }
+
+  .heart-icon{
+    font-size:64px;
+    animation:beat 1.1s ease-in-out infinite;
+    display:inline-block;
+    filter:drop-shadow(0 6px 10px rgba(200,30,92,0.3));
+  }
+
+  @keyframes beat{
+    0%,100%{transform:scale(1);}
+    25%{transform:scale(1.15);}
+    40%{transform:scale(0.95);}
+  }
+
+  h1{
+    font-family:'Brush Script MT', 'Segoe Script', cursive;
+    font-size:48px;
+    color:var(--deep);
+    margin:10px 0 30px;
+    text-shadow:1px 1px 0 rgba(255,255,255,0.6);
+  }
+
+  .buttons{
+    display:flex;
+    gap:24px;
+    justify-content:center;
+    margin-top:10px;
+  }
+
+  button{
+    border:none;
+    border-radius:50px;
+    padding:14px 34px;
+    font-size:18px;
+    font-weight:600;
+    cursor:pointer;
+    transition:transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  #yesBtn{
+    background:linear-gradient(135deg, var(--rose), var(--deep));
+    color:white;
+    box-shadow:0 8px 20px rgba(200,30,92,0.35);
+    transition:transform 0.25s ease, padding 0.3s ease, font-size 0.3s ease;
+  }
+  #yesBtn:hover{
+    transform:scale(1.08);
+  }
+
+  #noBtn{
+    background:white;
+    color:var(--deep);
+    border:2px solid var(--rose);
+    position:relative;
+  }
+
+  #noBtn.fly{
+    position:fixed;
+  }
+
+  .surprise{
+    display:none;
+    position:relative;
+    z-index:2;
+  }
+
+  .surprise h2{
+    font-family:'Brush Script MT', 'Segoe Script', cursive;
+    font-size:42px;
+    color:var(--deep);
+    margin-bottom:6px;
+  }
+
+  .surprise p{
+    color:var(--dark);
+    font-size:16px;
+  }
+
+  footer{
+    position:fixed;
+    bottom:14px;
+    width:100%;
+    text-align:center;
+    font-size:13px;
+    color:var(--deep);
+    opacity:0.75;
+    z-index:3;
+    letter-spacing:0.3px;
+  }
+
+  /* falling flowers */
+  .flower{
+    position:fixed;
+    top:-40px;
+    font-size:28px;
+    pointer-events:none;
+    z-index:1;
+    animation-name:fall;
+    animation-timing-function:linear;
+    animation-fill-mode:forwards;
+  }
+
+  @keyframes fall{
+    0%{transform:translateY(0) rotate(0deg);}
+    100%{transform:translateY(110vh) rotate(360deg);}
+  }
+
+  /* firework particles */
+  .particle{
+    position:fixed;
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    pointer-events:none;
+    z-index:1;
+  }
+
+  @media (max-width:480px){
+    h1{font-size:34px;}
+    .buttons{flex-direction:column; align-items:center;}
+  }
+</style>
+</head>
+<body>
+
+  <div class="card" id="mainCard">
+    <div class="heart-icon">💗</div>
+    <h1>Do you love me?</h1>
+    <div class="buttons">
+      <button id="yesBtn">Yes</button>
+      <button id="noBtn">No</button>
+    </div>
+  </div>
+
+  <div class="surprise" id="surprise">
+    <h2>Yayy! I knew it 💕</h2>
+    <p>You just made my whole day.</p>
+  </div>
+
+  <footer>Developed by Kamran</footer>
+
+<script>
+  const noBtn = document.getElementById('noBtn');
+  const yesBtn = document.getElementById('yesBtn');
+  const mainCard = document.getElementById('mainCard');
+  const surprise = document.getElementById('surprise');
+
+  function moveNoButton(){
+    const btnRect = noBtn.getBoundingClientRect();
+    const maxX = window.innerWidth - btnRect.width - 20;
+    const maxY = window.innerHeight - btnRect.height - 20;
+
+    const newX = Math.max(20, Math.random() * maxX);
+    const newY = Math.max(20, Math.random() * maxY);
+
+    noBtn.classList.add('fly');
+    noBtn.style.left = newX + 'px';
+    noBtn.style.top = newY + 'px';
+  }
+
+  noBtn.addEventListener('mouseenter', moveNoButton);
+  noBtn.addEventListener('click', (e)=>{
+    e.preventDefault();
+    moveNoButton();
+  });
+  // mobile: touchstart also moves it before a tap can register as click
+  noBtn.addEventListener('touchstart', (e)=>{
+    e.preventDefault();
+    moveNoButton();
+  });
+
+  yesBtn.addEventListener('click', ()=>{
+    mainCard.style.display = 'none';
+    surprise.style.display = 'block';
+    launchFlowers();
+    launchFireworks();
+  });
+
+  function launchFlowers(){
+    const flowers = ['🌸','🌺','🌷','🌹','💐','🌼'];
+    for(let i=0;i<40;i++){
+      setTimeout(()=>{
+        const f = document.createElement('div');
+        f.className = 'flower';
+        f.textContent = flowers[Math.floor(Math.random()*flowers.length)];
+        f.style.left = Math.random()*100 + 'vw';
+        const duration = 3 + Math.random()*2.5;
+        f.style.animationDuration = duration + 's';
+        document.body.appendChild(f);
+        setTimeout(()=>f.remove(), duration*1000 + 100);
+      }, i*80);
+    }
+  }
+
+  function launchFireworks(){
+    const colors = ['#FF5C8A','#FFC85C','#C81E5C','#FF8FB3','#FFD9E4','#ffffff'];
+    const bursts = 6;
+    for(let b=0;b<bursts;b++){
+      setTimeout(()=>{
+        const cx = 20 + Math.random()*60;
+        const cy = 20 + Math.random()*40;
+        for(let i=0;i<26;i++){
+          const p = document.createElement('div');
+          p.className = 'particle';
+          p.style.background = colors[Math.floor(Math.random()*colors.length)];
+          p.style.left = cx + 'vw';
+          p.style.top = cy + 'vh';
+          document.body.appendChild(p);
+
+          const angle = (Math.PI*2*i)/26;
+          const distance = 60 + Math.random()*80;
+          const dx = Math.cos(angle)*distance;
+          const dy = Math.sin(angle)*distance;
+
+          p.animate([
+            { transform:'translate(0,0)', opacity:1 },
+            { transform:`translate(${dx}px, ${dy}px)`, opacity:0 }
+          ], { duration: 900 + Math.random()*400, easing:'ease-out' });
+
+          setTimeout(()=>p.remove(), 1400);
+        }
+      }, b*450);
+    }
+  }
+</script>
+
+</body>
+</html>
